@@ -1,0 +1,12 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eligible } from "./policy.ts";
+const now = Date.now();
+const p = { enabled: true, threads: "thr_a,thr_b", accountEmail: "x@example.com", beforeHours: 2, maxResets: 1, expiresAt: new Date(now+86400000).toISOString() };
+for (const [name, delta, expected] of [["below threshold", 7199999, null],["exact threshold",7200000,"outside-time-rule"],["above threshold",7200001,"outside-time-rule"],["already recovered",0,"outside-time-rule"]] as const) test(name,()=>assert.equal(eligible(p,"thr_a",0,now+delta,now),expected));
+test("unknown recovery",()=>assert.equal(eligible(p,"thr_a",0,null,now),"outside-time-rule"));
+test("disabled",()=>assert.equal(eligible({...p,enabled:false},"thr_a",0,now+1,now),"disabled"));
+test("budget",()=>assert.equal(eligible(p,"thr_a",1,now+1,now),"budget-exhausted"));
+test("allowlist",()=>assert.equal(eligible(p,"thr_aa",0,now+1,now),"thread-not-authorized"));
+test("expiry",()=>assert.equal(eligible({...p,expiresAt:new Date(now).toISOString()},"thr_a",0,now+1,now),"authorization-expired"));
+test("missing identity",()=>assert.equal(eligible({...p,accountEmail:""},"thr_a",0,now+1,now),"account-not-pinned"));
