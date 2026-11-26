@@ -50,5 +50,10 @@
     "check": "tsc --noEmit",
     "test": "node --experimental-strip-types --test policy.test.ts",
     "build": "bb plugin build"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/architawr/bb-plugin-quota-reset.git"
   }
 }
